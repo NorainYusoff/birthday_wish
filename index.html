@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dear Siti!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 880px;
+      height: 620px;
+      position: relative;
+    }
+
+    /* Page 1: Card Front (Lock Screen) */
+    .card-front {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 30px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.6s ease;
+      z-index: 10;
+    }
+
+    .lock-icon {
+      font-size: 60px;
+      margin-bottom: 20px;
+      transition: transform 0.3s ease;
+    }
+
+    .card-front:hover .lock-icon {
+      transform: scale(1.15) rotate(-10deg);
+    }
+
+    .card-front h2 {
+      color: #0a73b1;
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+
+    .card-front p {
+      color: #777;
+      font-size: 0.95rem;
+    }
+
+    .card-front.unlocked {
+      transform: translateY(-120%) scale(0.8) rotate(-5deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Page 2: Inside Page Content */
+    .card-inside {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 25px 20px;
+      text-align: center;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: transform 0.8s ease 0.2s, opacity 0.8s ease 0.2s;
+      z-index: 1;
+      overflow-y: auto;
+    }
+
+    .card-inside.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .birthday-heading {
+      color: #1e9ae7;
+      font-size: 1.6rem;
+      margin-bottom: 5px;
+    }
+
+    .sub-heading {
+      color: #666;
+      font-size: 0.85rem;
+      margin-bottom: 15px;
+    }
+
+    /* Gallery Grid Setup */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 20px;
+      perspective: 1000px;
+    }
+
+    .mini-card {
+      height: 120px;
+      position: relative;
+      cursor: pointer;
+      border-radius: 12px;
+      perspective: 1000px;
+    }
+
+    .mini-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .mini-card.open .mini-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .mini-card-front, .mini-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    /* Front Cover of Mini Cards */
+    .mini-card-front {
+      background: linear-gradient(135deg, #92DFF3 0%, #DBF3FA 100%);
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .mini-card-front span {
+      font-size: 1.8rem;
+      margin-bottom: 4px;
+    }
+
+    .mini-card-front p {
+      font-size: 0.8rem;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    /* Inside/Back of Mini Cards */
+    .mini-card-back {
+      background: #fff;
+      color: #333;
+      transform: rotateY(180deg);
+      border: 2px solid #333333;
+      justify-content: space-between;
+      overflow: hidden; /* Prevents image from spilling outside card rounded corners */
+    }
+
+    .mini-card-back img {
+      width: 100%;
+      height: 100%;
+      max-height: 70px; /* Constrains image height to leave space for text */
+      object-fit: contain; /* Scales image while maintaining aspect ratio without cropping */
+      border-radius: 6px;
+    }
+
+    .mini-card-back p {
+      font-size: 0.7rem;
+      line-height: 1.2;
+      color: #444;
+      font-weight: 600;
+    }
+
+    .btn-back {
+      background: #7AD7F0;
+      color: #fff;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+      margin-top: auto;
+    }
+
+    .btn-back:hover {
+      background: #B7E9F7;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Optional audio tag if you want to use an external MP3 file -->
+  <audio id="bgMusic" loop src="sub_clair-happy-birthday-579516.mp3"></audio>
+
+  <div class="container">
+    <!-- PAGE 1: LOCK SCREEN -->
+    <div class="card-front" id="cardFront" onclick="unlockCard()">
+      <div class="lock-icon" id="lockIcon">🎂</div>
+      <h2>Special for my bestie!</h2>
+      <p>Belongs to Siti Norizzati ❤️ <br><strong>Potong kuenya! 🍰</strong></p>
+    </div>
+
+    <!-- PAGE 2: GALLERY OF WISHES -->
+    <div class="card-inside" id="cardInside">
+      <h1 class="birthday-heading">Happy Birthday bb! 🥳</h1>
+      <p class="sub-heading">Bukak satu satu tau kad tu! hihi</p>
+
+      <div class="gallery-grid">
+        <!-- Card 1 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #1</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti1.jpeg" alt="Memory 1">
+              <p>Semoga selalu dimurahkan rezeki!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #2</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti2.jpeg" alt="Memory 2">
+              <p>Semoga your day is always the brightest! </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #3</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti3.jpeg" alt="Memory 3">
+              <p>Happy birthday my dear! </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #4</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti28.jpeg" alt="Memory 4">
+              <p>Terima kasih sebab selalu menjadi my very good listener!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #5</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti5.jpeg" alt="Memory 5">
+              <p>Semoga segala impian siti, Allah kabulkan!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #6</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti6.jpeg" alt="Memory 6">
+              <p>No matter cepat atau lambat!</p>
+            </div>
+          </div>
+        </div>
+        <!-- Card 7 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #7</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti7.jpeg" alt="Memory 1">
+              <p>Thank you for choosing me sebagai one of your friend :)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 8 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #8</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti8.jpeg" alt="Memory 2">
+              <p>Saya doakan siti berjaya!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 9 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #9</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti9.jpeg" alt="Memory 3">
+              <p>Thank you for being such a wonderful friends!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 10 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #10</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti10.jpeg" alt="Memory 4">
+              <p>To the moon and back doesn't even begin to cover how much you means to me!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 11 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #11</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti11.jpeg" alt="Memory 5">
+              <p>May Allah bless you with the good health! </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 12 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #12</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti12.jpeg" alt="Memory 6">
+              <p>Semoga Siti senantiasa di bawah jagaan kasih dan sayang ya Rabb!</p>
+            </div>
+          </div>
+        </div>
+          <!-- Card 13 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #13</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti13.jpeg" alt="Memory 1">
+              <p>Semoga segala kesedihan Siti, Tuhan gantikan dgn pelangi yang indah!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 14 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #14</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti14.jpeg" alt="Memory 2">
+              <p>Semoga Tuhan pelihara persahabatan kita till Jannah ✨</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 15 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #15</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti15.jpeg" alt="Memory 3">
+              <p>Nanti kita plan a makan makan ya! Gepuk date?</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 16 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #16</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti16.jpeg" alt="Memory 4">
+              <p>Terima kasih sebab tak pernah berkira dgn saya!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 17 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #17</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti17.jpeg" alt="Memory 5">
+              <p>Semoga Tuhan lipatkan gandakan rezeki siti!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 18 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #18</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti18.jpeg" alt="Memory 6">
+              <p>Semoga dijodohkan dgn lelaki yg Qawwam!</p>
+            </div>
+          </div>
+        </div>
+        <!-- Card 19 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #19</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti19.jpeg" alt="Memory 1">
+              <p>Semoga siti menjadi Isteri yg solehah di masa hadapan!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 20 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #20</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti20.jpeg" alt="Memory 2">
+              <p>Semoga setiap langkah Siti, Allah redha!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 21 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #21</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti21.jpeg" alt="Memory 3">
+              <p>May we reunited in Jannah!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 22 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #22</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti22.jpeg" alt="Memory 4">
+              <p>May your heart is always content and full of barakah!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 23 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #23</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti23.jpeg" alt="Memory 5">
+              <p>May Allah take away all your sadness!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 24 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #24</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti24.jpeg" alt="Memory 6">
+              <p>dan Gantikan dengan semua kebahagiaan yg ada dlm dunia ni!</p>
+            </div>
+          </div>
+        </div>
+        <!-- Card 25 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #25</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti25.jpeg" alt="Memory 1">
+              <p>Wish you grew a better and preetier version of you!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 26 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #26</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti29.jpeg" alt="Memory 2">
+              <p>and always belief in YOURSELF!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 27 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #27</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti4.jpeg" alt="Memory 3">
+              <p>Cos, I am so proud of YOU!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 28 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #28</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti26.jpeg" alt="Memory 4">
+              <p>We all have our own pace!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 29 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #29</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti27.jpeg" alt="Memory 5">
+              <p>Your pace is always the best speed of your own race!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 30 -->
+        <div class="mini-card" onclick="toggleMiniCard(this)">
+          <div class="mini-card-inner">
+            <div class="mini-card-front">
+              <span>🩵</span>
+              <p>Doa #30</p>
+            </div>
+            <div class="mini-card-back">
+              <img src="gallery/siti30.jpeg" alt="Memory 6">
+              <p>Semoga Siti sentiasa bahagia menjadi diri awak sendiri. ❤️</p>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+      <button class="btn-back" onclick="lockCard()">Lock Card 🔒</button>
+    </div>
+  </div>
+
+  <script>
+    const audio = document.getElementById('bgMusic');
+
+    function unlockCard() {
+      const lockIcon = document.getElementById('lockIcon');
+      const cardFront = document.getElementById('cardFront');
+      const cardInside = document.getElementById('cardInside');
+
+      lockIcon.textContent = '🍰';
+
+      // Play audio on user interaction
+      audio.play().catch(e => console.log("Audio autoplay prevented:", e));
+
+      setTimeout(() => {
+        cardFront.classList.add('unlocked');
+        cardInside.classList.add('visible');
+      }, 250);
+    }
+
+    function lockCard() {
+      const lockIcon = document.getElementById('lockIcon');
+      const cardFront = document.getElementById('cardFront');
+      const cardInside = document.getElementById('cardInside');
+
+      cardFront.classList.remove('unlocked');
+      cardInside.classList.remove('visible');
+      lockIcon.textContent = '🎂';
+
+      // Pause audio and reset to start when locking
+      audio.pause();
+      audio.currentTime = 0;
+
+      // Close all mini cards
+      const miniCards = document.querySelectorAll('.mini-card');
+      miniCards.forEach(card => card.classList.remove('open'));
+    }
+
+    function toggleMiniCard(card) {
+      card.classList.toggle('open');
+    }
+  </script>
+
+</body>
+</html>
